@@ -7,21 +7,26 @@
 <style>
   /* ---------- 亮色主题变量 ---------- */
   :root {
-    --bg: #f8f7f4;
+    --bg: #f7f6f3;
     --surface: #ffffff;
-    --surface-2: #f2f1ed;
-    --text: #1a1a1a;
-    --text-2: #5a5f6a;
-    --text-3: #8b8f98;
-    --border: #e4e2dc;
-    --accent: #2d5a87;
-    --accent-soft: #e8eef4;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
-    --shadow-md: 0 8px 24px -12px rgba(0,0,0,.12);
-    --radius: 12px;
+    --surface-2: #f1efea;
+    --text: #16181d;
+    --text-2: #565b66;
+    --text-3: #8a8f99;
+    --border: #e6e3dc;
+    --accent: #2f5d8a;
+    --accent-2: #7c6f9c;
+    --accent-soft: #eaeef4;
+    --green: #2f9e6b;
+    --green-soft: #e6f5ee;
+    --shadow-sm: 0 1px 2px rgba(20,20,30,.04);
+    --shadow-md: 0 14px 36px -18px rgba(20,20,45,.22);
+    --radius: 14px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
@@ -33,102 +38,192 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
   }
 
   a { color: inherit; text-decoration: none; }
 
+  /* ---------- 背景漂浮光斑 ---------- */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .42;
+    pointer-events: none;
+    z-index: -1;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 420px; height: 420px;
+    top: -120px; left: -80px;
+    background: radial-gradient(circle at 30% 30%, #b9d4f0, #e8eef4 70%);
+    animation: drift1 22s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 380px; height: 380px;
+    top: 30%; right: -120px;
+    background: radial-gradient(circle at 70% 30%, #d9cfe8, #f1efea 70%);
+    animation: drift2 26s ease-in-out infinite alternate;
+  }
+  .orb-3 {
+    width: 300px; height: 300px;
+    bottom: -100px; left: 30%;
+    background: radial-gradient(circle at 50% 50%, #f0e2cf, #f7f6f3 70%);
+    animation: drift3 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(60px, 40px) scale(1.08); }
+  }
+  @keyframes drift2 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-50px, 60px) scale(1.1); }
+  }
+  @keyframes drift3 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, -40px) scale(1.06); }
+  }
+
+  /* 鼠标跟随柔光 */
+  .glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(560px circle at var(--gx, 50%) var(--gy, 0%),
+                rgba(47, 93, 138, .07), transparent 60%);
+    transition: background .15s ease-out;
+  }
+
   /* ---------- 顶部 ---------- */
   .top {
     text-align: center;
-    padding: 56px 24px 36px;
+    padding: 64px 24px 40px;
     max-width: 760px;
     margin: 0 auto;
   }
 
-  .top .kicker {
-    display: inline-block;
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 12px;
     letter-spacing: .12em;
     text-transform: uppercase;
     color: var(--accent);
     background: var(--accent-soft);
-    padding: 5px 14px;
+    padding: 6px 15px;
     border-radius: 999px;
-    font-weight: 600;
-    margin-bottom: 20px;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .kicker .pulse {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(47,93,138,.45); }
+    70%  { box-shadow: 0 0 0 8px rgba(47,93,138,0); }
+    100% { box-shadow: 0 0 0 0 rgba(47,93,138,0); }
   }
 
   .top h1 {
-    font-size: clamp(28px, 4.5vw, 42px);
+    font-size: clamp(28px, 4.5vw, 44px);
     font-weight: 800;
-    letter-spacing: -.02em;
-    line-height: 1.15;
-    margin-bottom: 14px;
+    letter-spacing: -.025em;
+    line-height: 1.12;
+    margin-bottom: 16px;
     color: var(--text);
+  }
+  .top h1 .grad {
+    background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .top p {
     color: var(--text-2);
     font-size: 15.5px;
-    max-width: 46ch;
+    max-width: 48ch;
     margin: 0 auto;
   }
 
   /* ---------- 网格 ---------- */
   .grid-wrap {
     flex: 1;
-    max-width: 1060px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 0 24px 72px;
+    padding: 0 24px 80px;
     width: 100%;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 
   /* ---------- 卡片 ---------- */
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 22px 22px 20px;
+    padding: 20px 20px 18px;
     box-shadow: var(--shadow-sm);
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-    position: relative;
+    cursor: pointer;
     overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px) scale(.98);
+    transition: opacity .6s cubic-bezier(.22,1,.36,1),
+                transform .6s cubic-bezier(.22,1,.36,1),
+                box-shadow .25s ease,
+                border-color .25s ease;
   }
-
-  .card::after {
-    content: "↗";
+  .card.in {
+    opacity: 1;
+    transform: none;
+  }
+  .card::before {
+    content: "";
     position: absolute;
-    top: 18px;
-    right: 18px;
-    font-size: 15px;
-    color: var(--text-3);
-    transition: color .22s, transform .22s;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%),
+                rgba(47, 93, 138, .08), transparent 60%);
+    opacity: 0;
+    transition: opacity .3s ease;
+    pointer-events: none;
   }
-
   .card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
+    border-color: #cdd7e2;
     box-shadow: var(--shadow-md);
-    border-color: #cfd8e3;
+  }
+  .card:hover::before { opacity: 1; }
+  .card:active {
+    transform: translateY(-1px) scale(.995);
+    transition-duration: .08s;
   }
 
-  .card:hover::after {
-    color: var(--accent);
-    transform: translate(2px, -2px);
+  /* 卡片顶部行 */
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
-  .card-tag {
+  .tag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
@@ -137,46 +232,114 @@
     background: var(--accent-soft);
     padding: 3px 9px;
     border-radius: 6px;
-    width: fit-content;
   }
 
+  /* 复制按钮 */
+  .copy-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    transition: color .2s, background .2s, border-color .2s, transform .12s;
+  }
+  .copy-btn:hover {
+    color: var(--accent);
+    border-color: #cdd7e2;
+    background: #fff;
+  }
+  .copy-btn:active { transform: scale(.94); }
+  .copy-btn svg {
+    width: 13px; height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .25s cubic-bezier(.22,1,.36,1);
+  }
+  .copy-btn .icon-check {
+    position: absolute;
+    opacity: 0;
+    transform: scale(.5);
+  }
+  .copy-btn.copied {
+    color: var(--green);
+    border-color: #bfe5d2;
+    background: var(--green-soft);
+  }
+  .copy-btn.copied .icon-copy {
+    opacity: 0;
+    transform: scale(.5);
+  }
+  .copy-btn.copied .icon-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .copy-btn .label { transition: opacity .2s; }
+  .copy-btn.copied .label { opacity: 0; }
+
+  /* 卡片标题 */
   .card-title {
     font-size: 16px;
     font-weight: 700;
     color: var(--text);
     line-height: 1.35;
-    padding-right: 22px;   /* 给 ↗ 留位置 */
+    padding-right: 26px;
   }
 
-  .card-desc {
-    font-size: 13.5px;
-    color: var(--text-3);
-    line-height: 1.55;
-  }
-
+  /* 卡片地址 */
   .card-url {
     font-size: 11.5px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color: var(--text-3);
     background: var(--surface-2);
-    padding: 7px 10px;
-    border-radius: 7px;
+    padding: 8px 10px;
+    border-radius: 8px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     margin-top: auto;
   }
 
+  /* 右上角箭头 */
+  .arrow {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 15px;
+    color: var(--text-3);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity .25s ease, transform .25s ease, color .25s ease;
+    pointer-events: none;
+  }
+  .card:hover .arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+    color: var(--accent);
+  }
+
   /* ---------- 页脚 ---------- */
   footer {
     border-top: 1px solid var(--border);
-    padding: 22px 24px;
+    padding: 24px 24px;
     font-size: 12.5px;
     color: var(--text-3);
   }
-
   .foot-inner {
-    max-width: 1060px;
+    max-width: 1080px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -184,114 +347,225 @@
     gap: 16px;
     flex-wrap: wrap;
   }
+  .foot-inner b { color: var(--text-2); font-weight: 600; }
 
-  .foot-inner b {
-    color: var(--text-2);
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    transform: translate(-50%, 18px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(22, 24, 29, .92);
+    color: #fff;
+    font-size: 13px;
     font-weight: 600;
+    box-shadow: 0 12px 32px -12px rgba(0,0,0,.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease, transform .28s cubic-bezier(.22,1,.36,1);
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .toast svg {
+    width: 14px; height: 14px;
+    stroke: #4ade80;
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* ---------- 响应式 ---------- */
-  @media (max-width: 820px) {
+  @media (max-width: 860px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
   }
-
-  @media (max-width: 540px) {
+  @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; }
-    .top { padding: 40px 20px 28px; }
+    .top { padding: 44px 20px 30px; }
     .card { padding: 18px; }
+    .orb { opacity: .3; }
+  }
+
+  /* 减弱动效偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .kicker .pulse { animation: none; }
+    .card { transition: none; opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="glow"></div>
+
 <header class="top">
-  <span class="kicker">RSS 订阅聚合</span>
-  <h1>把更新收进你的订阅流</h1>
-  <p>以下是根据你的订阅源自动生成的 XML 文件。点击任意卡片，直接查看或订阅对应的 RSS 地址。</p>
+  <span class="kicker"><i class="pulse"></i>RSS 订阅聚合</span>
+  <h1>把更新收进<span class="grad">你的订阅流</span></h1>
+  <p>以下是根据你的订阅源自动生成的 XML 文件。点击卡片直接查看，点击右上角按钮复制订阅地址。</p>
 </header>
 
 <main class="grid-wrap">
   <div class="grid">
 
-    <!-- ===== 1318868 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/1318868.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">1318868.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/1318868.xml</span>
-    </a>
+    <!-- 1318868 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/1318868.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/1318868.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">1318868.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/1318868.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 13476073 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/13476073.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">13476073.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/13476073.xml</span>
-    </a>
+    <!-- 13476073 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/13476073.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/13476073.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">13476073.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/13476073.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 19577966 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/19577966.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">19577966.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/19577966.xml</span>
-    </a>
+    <!-- 19577966 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/19577966.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/19577966.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">19577966.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/19577966.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 256331653 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/256331653.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">256331653.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/256331653.xml</span>
-    </a>
+    <!-- 256331653 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/256331653.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/256331653.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">256331653.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/256331653.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 3493080166566811 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/3493080166566811.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">3493080166566811.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/3493080166566811.xml</span>
-    </a>
+    <!-- 3493080166566811 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/3493080166566811.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/3493080166566811.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">3493080166566811.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/3493080166566811.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 3493095467387119 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/3493095467387119.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">3493095467387119.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/3493095467387119.xml</span>
-    </a>
+    <!-- 3493095467387119 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/3493095467387119.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/3493095467387119.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">3493095467387119.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/3493095467387119.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 37701227 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/37701227.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">37701227.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/37701227.xml</span>
-    </a>
+    <!-- 37701227 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/37701227.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/37701227.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">37701227.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/37701227.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 3816626 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/3816626.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">3816626.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/3816626.xml</span>
-    </a>
+    <!-- 3816626 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/3816626.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/3816626.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">3816626.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/3816626.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 39627524 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/39627524.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">39627524.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/39627524.xml</span>
-    </a>
+    <!-- 39627524 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/39627524.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/39627524.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">39627524.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/39627524.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
-    <!-- ===== 478608619 ===== -->
-    <a class="card" href="https://yling520.github.io/RSS_subscribe/output/478608619.xml" target="_blank" rel="noopener">
-      <span class="card-tag">RSS 2.0</span>
-      <span class="card-title">478608619.xml</span>
-      <span class="card-desc">点击查看该订阅源的 XML 输出。</span>
-      <span class="card-url">yling520.github.io/RSS_subscribe/output/478608619.xml</span>
-    </a>
+    <!-- 478608619 -->
+    <div class="card" data-href="https://yling520.github.io/RSS_subscribe/output/478608619.xml">
+      <div class="card-head">
+        <span class="tag">RSS 2.0</span>
+        <button class="copy-btn" data-copy="https://yling520.github.io/RSS_subscribe/output/478608619.xml" aria-label="复制订阅地址">
+          <svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="label">复制</span>
+        </button>
+      </div>
+      <div class="card-title">478608619.xml</div>
+      <div class="card-url">yling520.github.io/RSS_subscribe/output/478608619.xml</div>
+      <span class="arrow">↗</span>
+    </div>
 
   </div>
 </main>
@@ -302,6 +576,83 @@
     <div>制作人：<b>土间埋</b></div>
   </div>
 </footer>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  已复制到剪贴板
+</div>
+
+<script>
+  /* ---------- 鼠标跟随柔光 ---------- */
+  const glow = document.querySelector('.glow');
+  window.addEventListener('pointermove', (e) => {
+    glow.style.setProperty('--gx', e.clientX + 'px');
+    glow.style.setProperty('--gy', e.clientY + 'px');
+  }, { passive: true });
+
+  /* ---------- 卡片鼠标光斑 + 点击跳转 ---------- */
+  document.querySelectorAll('.card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+    card.addEventListener('click', () => {
+      const url = card.dataset.href;
+      if (url) window.open(url, '_blank', 'noopener');
+    });
+  });
+
+  /* ---------- 复制按钮 ---------- */
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toast.lastChild.textContent = ' ' + msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();   // 阻止冒泡，避免触发卡片跳转
+      const text = btn.dataset.copy;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        // 降级方案
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+
+      btn.classList.add('copied');
+      showToast('订阅地址已复制');
+      setTimeout(() => btn.classList.remove('copied'), 1800);
+    });
+  });
+
+  /* ---------- 卡片入场交错动画 ---------- */
+  const cards = document.querySelectorAll('.card');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const idx = Array.from(cards).indexOf(entry.target);
+      entry.target.style.transitionDelay = (idx % 6) * 70 + 'ms';
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+
+  cards.forEach((card) => io.observe(card));
+</script>
 
 </body>
 </html>
