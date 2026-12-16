@@ -5,23 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>RSS 订阅聚合 · 土间埋</title>
 <style>
-  /* ---------- 亮色主题变量 ---------- */
+  /* ---------- 主题变量 ---------- */
   :root {
-    --bg: #f7f6f3;
-    --surface: #ffffff;
-    --surface-2: #f1efea;
-    --text: #16181d;
-    --text-2: #565b66;
-    --text-3: #8a8f99;
-    --border: #e6e3dc;
-    --accent: #2f5d8a;
-    --accent-2: #7c6f9c;
-    --accent-soft: #eaeef4;
-    --green: #2f9e6b;
-    --green-soft: #e6f5ee;
-    --shadow-sm: 0 1px 2px rgba(20,20,30,.04);
-    --shadow-md: 0 14px 36px -18px rgba(20,20,45,.22);
-    --radius: 14px;
+    --text: #ffffff;
+    --text-2: rgba(255,255,255,.78);
+    --text-3: rgba(255,255,255,.52);
+    --glass: rgba(255,255,255,.10);
+    --glass-hover: rgba(255,255,255,.16);
+    --glass-border: rgba(255,255,255,.18);
+    --glass-border-hover: rgba(255,255,255,.34);
+    --accent: #9ecbff;
+    --green: #6ee7a8;
+    --radius: 16px;
+
+    /* 想换背景图改这一行就行 */
+    --bg-image: url("https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1920&q=80");
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,7 +29,6 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
                  "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
     color: var(--text);
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
@@ -40,49 +37,40 @@
     flex-direction: column;
     position: relative;
     overflow-x: hidden;
+    background: #0d1117;
   }
 
   a { color: inherit; text-decoration: none; }
 
-  /* ---------- 背景漂浮光斑 ---------- */
-  .orb {
+  /* ---------- 背景图 + 遮罩 ---------- */
+  .bg-image {
     position: fixed;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: .42;
-    pointer-events: none;
-    z-index: -1;
+    inset: -4%;
+    z-index: -3;
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center 42%;
+    background-repeat: no-repeat;
+    animation: kenburns 46s ease-in-out infinite alternate;
     will-change: transform;
   }
-  .orb-1 {
-    width: 420px; height: 420px;
-    top: -120px; left: -80px;
-    background: radial-gradient(circle at 30% 30%, #b9d4f0, #e8eef4 70%);
-    animation: drift1 22s ease-in-out infinite alternate;
+  @keyframes kenburns {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.10) translate3d(-1.2%, -1%, 0); }
   }
-  .orb-2 {
-    width: 380px; height: 380px;
-    top: 30%; right: -120px;
-    background: radial-gradient(circle at 70% 30%, #d9cfe8, #f1efea 70%);
-    animation: drift2 26s ease-in-out infinite alternate;
-  }
-  .orb-3 {
-    width: 300px; height: 300px;
-    bottom: -100px; left: 30%;
-    background: radial-gradient(circle at 50% 50%, #f0e2cf, #f7f6f3 70%);
-    animation: drift3 30s ease-in-out infinite alternate;
-  }
-  @keyframes drift1 {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(60px, 40px) scale(1.08); }
-  }
-  @keyframes drift2 {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(-50px, 60px) scale(1.1); }
-  }
-  @keyframes drift3 {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(40px, -40px) scale(1.06); }
+
+  /* 渐变遮罩：顶部稍亮，底部压暗，保证卡片可读 */
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg,
+        rgba(8, 12, 20, .52) 0%,
+        rgba(8, 12, 20, .44) 38%,
+        rgba(8, 12, 20, .68) 100%),
+      radial-gradient(120% 80% at 50% 0%, rgba(8, 12, 20, .10), rgba(8, 12, 20, .55) 90%);
   }
 
   /* 鼠标跟随柔光 */
@@ -92,15 +80,15 @@
     z-index: -1;
     pointer-events: none;
     background: radial-gradient(560px circle at var(--gx, 50%) var(--gy, 0%),
-                rgba(47, 93, 138, .07), transparent 60%);
-    transition: background .15s ease-out;
+                rgba(255, 255, 255, .09), transparent 60%);
+    transition: background .16s ease-out;
   }
 
   /* ---------- 顶部 ---------- */
   .top {
     text-align: center;
-    padding: 64px 24px 40px;
-    max-width: 760px;
+    padding: 68px 24px 44px;
+    max-width: 780px;
     margin: 0 auto;
   }
 
@@ -109,37 +97,40 @@
     align-items: center;
     gap: 8px;
     font-size: 12px;
-    letter-spacing: .12em;
+    letter-spacing: .14em;
     text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 6px 15px;
+    color: #fff;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.20);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    padding: 7px 16px;
     border-radius: 999px;
     font-weight: 700;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
   .kicker .pulse {
     width: 6px; height: 6px;
     border-radius: 50%;
-    background: var(--accent);
-    animation: pulse 2s infinite;
+    background: var(--green);
+    animation: pulse 2.2s infinite;
   }
   @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(47,93,138,.45); }
-    70%  { box-shadow: 0 0 0 8px rgba(47,93,138,0); }
-    100% { box-shadow: 0 0 0 0 rgba(47,93,138,0); }
+    0%   { box-shadow: 0 0 0 0 rgba(110,231,168,.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(110,231,168,0); }
+    100% { box-shadow: 0 0 0 0 rgba(110,231,168,0); }
   }
 
   .top h1 {
-    font-size: clamp(28px, 4.5vw, 44px);
+    font-size: clamp(30px, 5vw, 48px);
     font-weight: 800;
     letter-spacing: -.025em;
-    line-height: 1.12;
-    margin-bottom: 16px;
-    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 18px;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, .45);
   }
   .top h1 .grad {
-    background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 100%);
+    background: linear-gradient(100deg, #ffffff 0%, #9ecbff 55%, #d8c7ff 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -150,6 +141,7 @@
     font-size: 15.5px;
     max-width: 48ch;
     margin: 0 auto;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, .4);
   }
 
   /* ---------- 网格 ---------- */
@@ -157,7 +149,7 @@
     flex: 1;
     max-width: 1080px;
     margin: 0 auto;
-    padding: 0 24px 80px;
+    padding: 0 24px 88px;
     width: 100%;
   }
 
@@ -167,47 +159,68 @@
     gap: 18px;
   }
 
-  /* ---------- 卡片 ---------- */
+  /* ---------- 毛玻璃卡片 ---------- */
   .card {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     padding: 20px 20px 18px;
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    box-shadow:
+      0 10px 34px -18px rgba(0, 0, 0, .55),
+      inset 0 1px 0 rgba(255, 255, 255, .16);
     cursor: pointer;
     overflow: hidden;
     opacity: 0;
-    transform: translateY(20px) scale(.98);
-    transition: opacity .6s cubic-bezier(.22,1,.36,1),
-                transform .6s cubic-bezier(.22,1,.36,1),
-                box-shadow .25s ease,
-                border-color .25s ease;
+    transform: translateY(22px) scale(.98);
+    transition:
+      opacity .65s cubic-bezier(.22,1,.36,1),
+      transform .65s cubic-bezier(.22,1,.36,1),
+      background .28s ease,
+      border-color .28s ease,
+      box-shadow .28s ease;
   }
-  .card.in {
-    opacity: 1;
-    transform: none;
-  }
+  .card.in { opacity: 1; transform: none; }
+
+  /* 鼠标位置光斑 */
   .card::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%),
-                rgba(47, 93, 138, .08), transparent 60%);
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%),
+                rgba(255, 255, 255, .14), transparent 62%);
     opacity: 0;
+    transition: opacity .32s ease;
+    pointer-events: none;
+  }
+  /* 顶边细高光 */
+  .card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 12%;
+    width: 76%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+    opacity: .55;
     transition: opacity .3s ease;
     pointer-events: none;
   }
+
   .card:hover {
     transform: translateY(-4px);
-    border-color: #cdd7e2;
-    box-shadow: var(--shadow-md);
+    background: var(--glass-hover);
+    border-color: var(--glass-border-hover);
+    box-shadow:
+      0 26px 54px -24px rgba(0, 0, 0, .62),
+      inset 0 1px 0 rgba(255, 255, 255, .24);
   }
   .card:hover::before { opacity: 1; }
+  .card:hover::after { opacity: 1; }
   .card:active {
     transform: translateY(-1px) scale(.995);
     transition-duration: .08s;
@@ -226,10 +239,11 @@
     align-items: center;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: .06em;
+    letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-soft);
+    color: #cfe6ff;
+    background: rgba(158, 203, 255, .16);
+    border: 1px solid rgba(158, 203, 255, .26);
     padding: 3px 9px;
     border-radius: 6px;
   }
@@ -244,9 +258,9 @@
     height: 30px;
     padding: 0 10px;
     border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-2);
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.10);
+    color: rgba(255,255,255,.86);
     font-size: 12px;
     font-weight: 600;
     font-family: inherit;
@@ -255,9 +269,9 @@
     transition: color .2s, background .2s, border-color .2s, transform .12s;
   }
   .copy-btn:hover {
-    color: var(--accent);
-    border-color: #cdd7e2;
-    background: #fff;
+    color: #fff;
+    border-color: rgba(255,255,255,.42);
+    background: rgba(255,255,255,.20);
   }
   .copy-btn:active { transform: scale(.94); }
   .copy-btn svg {
@@ -267,7 +281,7 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform .25s cubic-bezier(.22,1,.36,1);
+    transition: transform .25s cubic-bezier(.22,1,.36,1), opacity .2s;
   }
   .copy-btn .icon-check {
     position: absolute;
@@ -276,17 +290,11 @@
   }
   .copy-btn.copied {
     color: var(--green);
-    border-color: #bfe5d2;
-    background: var(--green-soft);
+    border-color: rgba(110,231,168,.5);
+    background: rgba(110,231,168,.16);
   }
-  .copy-btn.copied .icon-copy {
-    opacity: 0;
-    transform: scale(.5);
-  }
-  .copy-btn.copied .icon-check {
-    opacity: 1;
-    transform: scale(1);
-  }
+  .copy-btn.copied .icon-copy { opacity: 0; transform: scale(.5); }
+  .copy-btn.copied .icon-check { opacity: 1; transform: scale(1); }
   .copy-btn .label { transition: opacity .2s; }
   .copy-btn.copied .label { opacity: 0; }
 
@@ -294,9 +302,10 @@
   .card-title {
     font-size: 16px;
     font-weight: 700;
-    color: var(--text);
+    color: #fff;
     line-height: 1.35;
     padding-right: 26px;
+    text-shadow: 0 1px 10px rgba(0,0,0,.3);
   }
 
   /* 卡片地址 */
@@ -304,7 +313,8 @@
     font-size: 11.5px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color: var(--text-3);
-    background: var(--surface-2);
+    background: rgba(0, 0, 0, .22);
+    border: 1px solid rgba(255,255,255,.08);
     padding: 8px 10px;
     border-radius: 8px;
     overflow: hidden;
@@ -319,7 +329,7 @@
     top: 18px;
     right: 18px;
     font-size: 15px;
-    color: var(--text-3);
+    color: rgba(255,255,255,.5);
     opacity: 0;
     transform: translate(-4px, 4px);
     transition: opacity .25s ease, transform .25s ease, color .25s ease;
@@ -328,15 +338,18 @@
   .card:hover .arrow {
     opacity: 1;
     transform: translate(0, 0);
-    color: var(--accent);
+    color: #fff;
   }
 
   /* ---------- 页脚 ---------- */
   footer {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid rgba(255,255,255,.12);
     padding: 24px 24px;
     font-size: 12.5px;
     color: var(--text-3);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    background: rgba(8, 12, 20, .18);
   }
   .foot-inner {
     max-width: 1080px;
@@ -347,7 +360,7 @@
     gap: 16px;
     flex-wrap: wrap;
   }
-  .foot-inner b { color: var(--text-2); font-weight: 600; }
+  .foot-inner b { color: rgba(255,255,255,.82); font-weight: 600; }
 
   /* ---------- Toast ---------- */
   .toast {
@@ -360,11 +373,14 @@
     gap: 8px;
     padding: 10px 18px;
     border-radius: 999px;
-    background: rgba(22, 24, 29, .92);
+    background: rgba(18, 22, 30, .78);
+    border: 1px solid rgba(255,255,255,.18);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
     color: #fff;
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 12px 32px -12px rgba(0,0,0,.4);
+    box-shadow: 0 16px 40px -16px rgba(0,0,0,.7);
     opacity: 0;
     pointer-events: none;
     transition: opacity .28s ease, transform .28s cubic-bezier(.22,1,.36,1);
@@ -376,7 +392,7 @@
   }
   .toast svg {
     width: 14px; height: 14px;
-    stroke: #4ade80;
+    stroke: var(--green);
     fill: none;
     stroke-width: 2.4;
     stroke-linecap: round;
@@ -389,23 +405,23 @@
   }
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; }
-    .top { padding: 44px 20px 30px; }
+    .top { padding: 46px 20px 30px; }
     .card { padding: 18px; }
-    .orb { opacity: .3; }
+    .bg-image { background-position: center 38%; }
   }
 
   /* 减弱动效偏好 */
   @media (prefers-reduced-motion: reduce) {
-    .orb, .kicker .pulse { animation: none; }
+    .bg-image { animation: none; }
+    .kicker .pulse { animation: none; }
     .card { transition: none; opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
+<div class="bg-image"></div>
+<div class="bg-overlay"></div>
 <div class="glow"></div>
 
 <header class="top">
@@ -579,7 +595,7 @@
 
 <div class="toast" id="toast">
   <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-  已复制到剪贴板
+  <span>订阅地址已复制</span>
 </div>
 
 <script>
@@ -608,7 +624,7 @@
   let toastTimer = null;
 
   function showToast(msg) {
-    toast.lastChild.textContent = ' ' + msg;
+    toast.querySelector('span').textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
@@ -616,13 +632,12 @@
 
   document.querySelectorAll('.copy-btn').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
-      e.stopPropagation();   // 阻止冒泡，避免触发卡片跳转
+      e.stopPropagation();
       const text = btn.dataset.copy;
 
       try {
         await navigator.clipboard.writeText(text);
       } catch (err) {
-        // 降级方案
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
