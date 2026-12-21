@@ -26,7 +26,7 @@ stages:
           - mv chromedriver-linux64/chromedriver . && chmod +x chromedriver
           - rm -rf chromedriver-linux64
           # 下载固定版本的 Chrome 147
-          - wget -q "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -O chrome.zip
+          - wget -q "https://cdn.npmmirror.com/binaries/chrome-for-testing/147.0.7685.0/linux64/chrome-linux64.zip" -O chrome.zip || wget -q "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -O chrome.zip
           - unzip -q chrome.zip
           - rm chrome.zip
           # 安装 Python 依赖

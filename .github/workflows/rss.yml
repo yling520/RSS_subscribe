@@ -25,7 +25,8 @@ jobs:
 
       - name: Download pinned Chrome 147
         run: |
-          curl -sL "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip
+          curl -fsSL "https://cdn.npmmirror.com/binaries/chrome-for-testing/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip \
+            || curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip
           unzip -q chrome.zip
           rm chrome.zip
           echo "CHROME_BINARY=$PWD/chrome-linux64/chrome" >> $GITHUB_ENV

@@ -39,11 +39,17 @@ window.fetch = function() {
             });
         }
         return response;
+    }).catch(function(err) {
+        if (url.indexOf('arc/search') !== -1 && window.__arcEpoch === capturedEpoch) {
+            window.__arcSearchResult = {__error: true, status: 0, message: String(err && err.message || err)};
+            window.__arcSearchUrl = url;
+        }
+        throw err;
     });
 };
 '''
 
-# 每200ms轮询 __arcSearchResult，超时3秒后返回
+# 每200ms轮询 __arcSearchResult，超时10秒后返回
 WAIT_API_JS = '''
 var done = arguments[arguments.length - 1];
 var elapsed = 0;
@@ -53,7 +59,7 @@ function check() {
         return;
     }
     elapsed += 200;
-    if (elapsed >= 3000) {
+    if (elapsed >= 10000) {
         done({found: false});
         return;
     }
@@ -166,6 +172,8 @@ def try_uid(driver, uid, is_first=False, use_full=False):
 
     if result.get('__error'):
         status = result.get('status')
+        if status == 0:
+            return 'net_err:' + str(result.get('message', ''))[:100], None
         return 'http_' + str(status), None
 
     code = result.get('code')
@@ -282,7 +290,7 @@ for i, uid in enumerate(UIDs):
             print(f" HTTP {status.split('_')[1]}")
             continue
         elif status == 'timeout':
-            print(f" 超时")
+            print(f" 超时 url={driver.current_url} title={driver.title!r}")
             continue
         else:
             print(f" {status}")
