@@ -21,11 +21,42 @@ FETCH_INTERCEPTOR = '''
 window.__arcSearchResult = null;
 window.__arcEpoch = 0;
 window.__arcSearchUrl = '';
+window.__arcStarted = false;
+window.__apiEvents = [];
+function __logApi(ev) {
+    if (window.__apiEvents.length > 50) window.__apiEvents.shift();
+    window.__apiEvents.push(ev);
+}
+const _xhrOpen = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function(method, url) {
+    this.__diagUrl = String(url || '');
+    return _xhrOpen.apply(this, arguments);
+};
+const _xhrSend = XMLHttpRequest.prototype.send;
+XMLHttpRequest.prototype.send = function() {
+    var u = this.__diagUrl || '';
+    if (u.indexOf('/x/') !== -1) {
+        __logApi({t: 'xhr_start', url: u});
+        this.addEventListener('loadend', function() {
+            __logApi({t: 'xhr_end', url: u, status: this.status});
+        });
+    }
+    return _xhrSend.apply(this, arguments);
+};
 const _origFetch = window.fetch;
 window.fetch = function() {
     const url = typeof arguments[0] === 'string' ? arguments[0] : (arguments[0] ? arguments[0].url : '');
     const capturedEpoch = window.__arcEpoch;
+    if (url.indexOf('arc/search') !== -1) {
+        window.__arcStarted = true;
+    }
+    if (url.indexOf('/x/') !== -1) {
+        __logApi({t: 'fetch_start', url: url});
+    }
     return _origFetch.apply(this, arguments).then(function(response) {
+        if (url.indexOf('/x/') !== -1) {
+            __logApi({t: 'fetch_ok', url: url, status: response.status});
+        }
         if (url.indexOf('arc/search') !== -1) {
             response.clone().json().then(function(data) {
                 if (window.__arcEpoch === capturedEpoch) {
@@ -41,6 +72,9 @@ window.fetch = function() {
         }
         return response;
     }).catch(function(err) {
+        if (url.indexOf('/x/') !== -1) {
+            __logApi({t: 'fetch_err', url: url, err: String(err && err.message || err)});
+        }
         if (url.indexOf('arc/search') !== -1 && window.__arcEpoch === capturedEpoch) {
             window.__arcSearchResult = {__error: true, status: 0, message: String(err && err.message || err)};
             window.__arcSearchUrl = url;
@@ -61,7 +95,17 @@ function check() {
     }
     elapsed += 200;
     if (elapsed >= 10000) {
-        done({found: false});
+        var api = performance.getEntriesByType('resource').filter(function(e) {
+            return e.name.indexOf('api.bilibili.com') !== -1;
+        }).map(function(e) {
+            return {url: e.name, duration: Math.round(e.duration), transfer: e.transferSize, status: e.responseStatus};
+        });
+        done({found: false, diag: {
+            arcStarted: !!window.__arcStarted,
+            arcUrl: window.__arcSearchUrl,
+            events: window.__apiEvents || [],
+            resources: api
+        }});
         return;
     }
     setTimeout(check, 200);
@@ -123,13 +167,15 @@ def wait_for_api(driver):
         return None
     if result and result.get('found'):
         return result['data']
+    if result and result.get('diag'):
+        return {'__timeout_diag': result['diag']}
     return None
 
 
 # SPA 内导航：通过 pushState 切换 UID，不刷新页面
 def navigate_to_uid(driver, uid):
     # 递增 epoch 使上一个 UID 的慢响应失效
-    driver.execute_script('window.__arcEpoch++; window.__arcSearchResult = null;')
+    driver.execute_script('window.__arcEpoch++; window.__arcSearchResult = null; window.__arcSearchUrl = ""; window.__arcStarted = false; window.__apiEvents = [];')
     driver.execute_script(f'''
         window.history.pushState({{}}, '', '/{uid}/video');
         window.dispatchEvent(new PopStateEvent('popstate', {{state: {{}}}}));
@@ -173,6 +219,8 @@ def try_uid(driver, uid, is_first=False, use_full=False):
     # 状态分类：timeout / http错误 / 412限流 / API错误 / 空 / 成功
     if result is None:
         return 'timeout', None
+    if result.get('__timeout_diag'):
+        return 'timeout', result['__timeout_diag']
 
     if result.get('__error'):
         status = result.get('status')
@@ -294,7 +342,10 @@ for i, uid in enumerate(UIDs):
             print(f" HTTP {status.split('_')[1]}")
             continue
         elif status == 'timeout':
-            print(f" 超时 url={driver.current_url} title={driver.title!r}")
+            diag = str(data)
+            if len(diag) > 1500:
+                diag = diag[:1500] + '...'
+            print(f" 超时 url={driver.current_url} title={driver.title!r} diag={diag}")
             continue
         else:
             print(f" {status}")
