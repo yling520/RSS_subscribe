@@ -2,7 +2,6 @@ chromedriver
 chromedriver-linux64/
 chrome-linux64/
 chrome.zip
-output/
 __pycache__/
 *.pyc
 .DS_Store
