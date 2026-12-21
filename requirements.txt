@@ -3,3 +3,4 @@ selenium
 selenium-stealth
 bs4
 requests
+curl_cffi

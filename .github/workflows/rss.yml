@@ -16,33 +16,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Extract bundled ChromeDriver
-        run: |
-          unzip -q chromedriver-linux64.zip
-          mv chromedriver-linux64/chromedriver .
-          chmod +x chromedriver
-          rm -rf chromedriver-linux64
-
-      - name: Download pinned Chrome 147
-        run: |
-          curl -fsSL "https://cdn.npmmirror.com/binaries/chrome-for-testing/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip \
-            || curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip
-          unzip -q chrome.zip
-          rm chrome.zip
-          echo "CHROME_BINARY=$PWD/chrome-linux64/chrome" >> $GITHUB_ENV
-
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-
-      - name: Check Bilibili API reachability
-        run: |
-          curl -sS -m 20 -o /tmp/bili_nav.json \
-            -w 'nav http=%{http_code} time=%{time_total}\n' \
-            'https://api.bilibili.com/x/web-interface/nav' \
-            -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36' \
-            -H 'Referer: https://space.bilibili.com/' || true
-          head -c 300 /tmp/bili_nav.json; echo
 
       - name: Run RSS generator
         run: python multiple_requests.py

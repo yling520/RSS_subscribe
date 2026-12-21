@@ -16,23 +16,10 @@ stages:
         displayName: 运行 RSS 生成
         pythonVersion: '3.11'
         commands:
-          # 安装 Chrome 浏览器
-          - apt-get update -qq && apt-get install -y -qq wget gnupg unzip
-          - wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - 2>/dev/null
-          - echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list
-          - apt-get update -qq && apt-get install -y -qq google-chrome-stable
-          # 解压仓库内置的 ChromeDriver
-          - unzip -q chromedriver-linux64.zip
-          - mv chromedriver-linux64/chromedriver . && chmod +x chromedriver
-          - rm -rf chromedriver-linux64
-          # 下载固定版本的 Chrome 147
-          - wget -q "https://cdn.npmmirror.com/binaries/chrome-for-testing/147.0.7685.0/linux64/chrome-linux64.zip" -O chrome.zip || wget -q "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -O chrome.zip
-          - unzip -q chrome.zip
-          - rm chrome.zip
           # 安装 Python 依赖
           - pip install -q -r requirements.txt
           # 运行 RSS 生成脚本
-          - CHROME_BINARY=$(pwd)/chrome-linux64/chrome python multiple_requests.py
+          - python multiple_requests.py
           - python wuzao_trends.py || true
           # 推送 output 回 Gitee 仓库
           - git config --local user.name "gitee-go[bot]"
