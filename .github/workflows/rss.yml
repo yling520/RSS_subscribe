@@ -16,19 +16,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Get Chrome version
+      - name: Extract bundled ChromeDriver
         run: |
-          FULL_VERSION=$(google-chrome --version | grep -oP 'Chrome \K[0-9.]+')
-          echo "CHROME_VERSION=$FULL_VERSION" >> $GITHUB_ENV
-          echo "Chrome version: $FULL_VERSION"
-
-      - name: Download ChromeDriver
-        run: |
-          curl -sL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip" -o chromedriver.zip
-          unzip -q chromedriver.zip
+          unzip -q chromedriver-linux64.zip
           mv chromedriver-linux64/chromedriver .
           chmod +x chromedriver
-          rm -rf chromedriver.zip chromedriver-linux64
+          rm -rf chromedriver-linux64
+
+      - name: Download pinned Chrome 147
+        run: |
+          curl -sL "https://storage.googleapis.com/chrome-for-testing-public/147.0.7685.0/linux64/chrome-linux64.zip" -o chrome.zip
+          unzip -q chrome.zip
+          rm chrome.zip
+          echo "CHROME_BINARY=$PWD/chrome-linux64/chrome" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: |
@@ -40,7 +40,6 @@ jobs:
       - name: Run GitHub trends RSS
         run: python wuzao_trends.py
         continue-on-error: true
-
 
       - name: Configure Git
         run: |

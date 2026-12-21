@@ -83,6 +83,8 @@ def create_driver():
         '(KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
     )
 
+    if os.environ.get('CHROME_BINARY'):
+        options.binary_location = os.environ['CHROME_BINARY']
     service = Service(os.path.join(SCRIPT_DIR, 'chromedriver'))
     driver = webdriver.Chrome(service=service, options=options)
 
