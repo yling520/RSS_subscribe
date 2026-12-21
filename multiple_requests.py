@@ -3,6 +3,7 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium_stealth import stealth
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import TimeoutException
 from feedgen.feed import FeedGenerator
 from datetime import datetime, timezone
 import os
@@ -111,12 +112,15 @@ def create_driver():
         'source': FETCH_INTERCEPTOR
     })
 
-    driver.set_script_timeout(5)
+    driver.set_script_timeout(15)
     return driver
 
 
 def wait_for_api(driver):
-    result = driver.execute_async_script(WAIT_API_JS)
+    try:
+        result = driver.execute_async_script(WAIT_API_JS)
+    except TimeoutException:
+        return None
     if result and result.get('found'):
         return result['data']
     return None
